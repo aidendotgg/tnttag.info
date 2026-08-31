@@ -186,7 +186,8 @@ export async function getSeraph(uuid: string): Promise<BlacklistTag | null> {
         headers: {
             "User-Agent": "TNTTag.info (+https://tnttag.info)",
             "seraph-api-key": process.env.SERAPH_API_KEY!
-        }
+        },
+        signal: AbortSignal.timeout(5000)
     })
 
     if (!seraphReq.res?.ok || !seraphReq.json) {
@@ -219,7 +220,8 @@ export async function getUrchin(uuid: string): Promise<BlacklistTag | null> {
     let urchinReq = await tntFetch(`https://api.urchin.gg/v3/player/tags?player=${uuid}&key=${process.env.URCHIN_API_KEY!}`, {
         headers: {
             "User-Agent": "TNTTag.info (+https://tnttag.info)"
-        }
+        },
+        signal: AbortSignal.timeout(5000)
     })
 
     if (!urchinReq.res?.ok || !urchinReq.json) {
