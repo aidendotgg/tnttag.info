@@ -70,7 +70,7 @@ export default function Username() {
 
   useEffect(() => {
     async function fetchSkin() {
-      const mojangReq = await tntFetch(`https://mowojang.seraph.si/session/minecraft/profile/${user?._id}`)
+      const mojangReq = await tntFetch(`https://mowojang.racon.rip/session/minecraft/profile/${user?._id}`)
 
       if (mojangReq.res?.ok && mojangReq.json) {
         let mojangProperties = mojangReq.json.properties as { name: string, value: string }[]
