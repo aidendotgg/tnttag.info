@@ -178,38 +178,41 @@ export async function getStats(uuid: string): Promise<User | null> {
 }
 
 export async function getSeraph(uuid: string): Promise<BlacklistTag | null> {
-    let cache = await redis.json.GET(`tntuser:seraph:${uuid}`) as BlacklistTag
+    // Seraph has shut down, could come back later
+    return null
 
-    if (cache) return cache
+    // let cache = await redis.json.GET(`tntuser:seraph:${uuid}`) as BlacklistTag
 
-    let seraphReq = await tntFetch(`https://api.seraph.si/${uuid}/blacklist`, {
-        headers: {
-            "User-Agent": "TNTTag.info (+https://tnttag.info)",
-            "seraph-api-key": process.env.SERAPH_API_KEY!
-        },
-        signal: AbortSignal.timeout(5000)
-    })
+    // if (cache) return cache
 
-    if (!seraphReq.res?.ok || !seraphReq.json) {
-        console.log(`Failed to fetch seraph player data: ${JSON.stringify(seraphReq)}`);
-        return null
-    }
+    // let seraphReq = await tntFetch(`https://api.seraph.si/${uuid}/blacklist`, {
+    //     headers: {
+    //         "User-Agent": "TNTTag.info (+https://tnttag.info)",
+    //         "seraph-api-key": process.env.SERAPH_API_KEY!
+    //     },
+    //     signal: AbortSignal.timeout(5000)
+    // })
 
-    if (!seraphReq.json.data.blacklist.tagged) return null
-    if (seraphReq.json.data.blacklist.report_type === "Legit Sniping") return null
-    if (seraphReq.json.data.blacklist.report_type === "Annoying") return null
-    if ((seraphReq.json.data.blacklist.report_type === "Caution" || seraphReq.json.data.blacklist.report_type === "Alt") && (seraphReq.json.data.blacklist.tooltip.includes("listed") || seraphReq.json.data.blacklist.tooltip.includes("sold"))) return null
+    // if (!seraphReq.res?.ok || !seraphReq.json) {
+    //     console.log(`Failed to fetch seraph player data: ${JSON.stringify(seraphReq)}`);
+    //     return null
+    // }
 
-    let blacklistInfo: BlacklistTag = {
-        message: formatSeraphTooltip(seraphReq.json.data.blacklist.tooltip),
-        reason: seraphReq.json.data.blacklist.report_type ?? "Unknown",
-        verified: seraphReq.json.data.blacklist.verified ?? false
-    }
+    // if (!seraphReq.json.data.blacklist.tagged) return null
+    // if (seraphReq.json.data.blacklist.report_type === "Legit Sniping") return null
+    // if (seraphReq.json.data.blacklist.report_type === "Annoying") return null
+    // if ((seraphReq.json.data.blacklist.report_type === "Caution" || seraphReq.json.data.blacklist.report_type === "Alt") && (seraphReq.json.data.blacklist.tooltip.includes("listed") || seraphReq.json.data.blacklist.tooltip.includes("sold"))) return null
 
-    await redis.json.SET(`tntuser:seraph:${uuid}`, '.', blacklistInfo as unknown as RedisJSON)
-    await redis.expire(`tntuser:seraph:${uuid}`, 1800)
+    // let blacklistInfo: BlacklistTag = {
+    //     message: formatSeraphTooltip(seraphReq.json.data.blacklist.tooltip),
+    //     reason: seraphReq.json.data.blacklist.report_type ?? "Unknown",
+    //     verified: seraphReq.json.data.blacklist.verified ?? false
+    // }
 
-    return blacklistInfo
+    // await redis.json.SET(`tntuser:seraph:${uuid}`, '.', blacklistInfo as unknown as RedisJSON)
+    // await redis.expire(`tntuser:seraph:${uuid}`, 1800)
+
+    // return blacklistInfo
 }
 
 export async function getUrchin(uuid: string): Promise<BlacklistTag | null> {
